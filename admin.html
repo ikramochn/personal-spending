@@ -360,6 +360,121 @@
       transform:translateX(-50%) translateY(0);
     }
 
+
+    /* SALES */
+
+    .sales-stats{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:14px;
+      margin-bottom:16px;
+    }
+
+    .sales-stat{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:15px;
+    }
+
+    .sales-stat-label{
+      color:var(--mute);
+      font-size:12px;
+      margin-bottom:6px;
+    }
+
+    .sales-stat-value{
+      font-family:Georgia,serif;
+      font-size:26px;
+      color:var(--berry);
+    }
+
+    .sale-form{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      padding:15px;
+      margin-bottom:16px;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:16px;
+    }
+
+    .sale-form .field{
+      margin-bottom:0;
+    }
+
+    .sale-form .full{
+      grid-column:1 / -1;
+    }
+
+    .sale-form input{
+      width:100%;
+      padding:11px 12px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:white;
+      color:var(--ink);
+      outline:none;
+    }
+
+    .sale-form input:focus{
+      border-color:var(--rose);
+    }
+
+    .sale-actions{
+      grid-column:1 / -1;
+      display:flex;
+      gap:8px;
+      justify-content:flex-end;
+    }
+
+    .sales-table-wrap{
+      overflow-x:auto;
+    }
+
+    .sales-table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:620px;
+    }
+
+    .sales-table th,
+    .sales-table td{
+      padding:11px 9px;
+      border-bottom:1px solid var(--line);
+      text-align:left;
+      font-size:13px;
+      vertical-align:top;
+    }
+
+    .sales-table th{
+      color:var(--mute);
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.4px;
+      font-weight:bold;
+    }
+
+    .sales-table td.code-cell{
+      font-family:monospace;
+      font-weight:bold;
+      letter-spacing:.3px;
+    }
+
+    .sales-table td.price-cell{
+      font-weight:bold;
+      color:var(--berry);
+      white-space:nowrap;
+    }
+
+    .sales-empty{
+      padding:22px 5px;
+      text-align:center;
+      color:var(--mute);
+      font-size:14px;
+    }
+
     @media(max-width:650px){
 
       .stats{
@@ -408,6 +523,23 @@
 
       .copy{
         margin-left:auto;
+      }
+
+      .sales-stats{
+        grid-template-columns:1fr;
+      }
+
+      .sale-form{
+        grid-template-columns:1fr;
+      }
+
+      .sale-form .full,
+      .sale-actions{
+        grid-column:auto;
+      }
+
+      .sale-actions button{
+        flex:1;
       }
     }
   </style>
@@ -637,6 +769,109 @@
 
   </section>
 
+
+  <!-- SALES -->
+
+  <section class="section">
+
+    <div class="section-head">
+      <h2>Sales</h2>
+
+      <div class="actions">
+        <button
+          class="btn refresh"
+          id="refreshSalesBtn"
+          type="button">
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <div class="sales-stats">
+
+      <div class="sales-stat">
+        <div class="sales-stat-label">Total sales</div>
+        <div class="sales-stat-value" id="salesCount">0</div>
+      </div>
+
+      <div class="sales-stat">
+        <div class="sales-stat-label">Revenue</div>
+        <div class="sales-stat-value" id="salesRevenue">0 DA</div>
+      </div>
+
+    </div>
+
+    <form class="sale-form" id="saleForm">
+
+      <div class="field">
+        <label for="saleCustomer">Customer / Instagram</label>
+        <input
+          id="saleCustomer"
+          type="text"
+          placeholder="@username"
+          required>
+      </div>
+
+      <div class="field">
+        <label for="saleCode">Access Code</label>
+        <input
+          id="saleCode"
+          type="text"
+          placeholder="MONEA-XXXX-XXXX"
+          required>
+      </div>
+
+      <div class="field">
+        <label for="salePrice">Price (DA)</label>
+        <input
+          id="salePrice"
+          type="number"
+          min="1"
+          step="1"
+          value="1500"
+          required>
+      </div>
+
+      <div class="field">
+        <label for="saleDate">Sale Date</label>
+        <input
+          id="saleDate"
+          type="date"
+          required>
+      </div>
+
+      <div class="field full">
+        <label for="saleNotes">Notes (optional)</label>
+        <input
+          id="saleNotes"
+          type="text"
+          placeholder="Payment method, extra note...">
+      </div>
+
+      <div class="sale-actions">
+        <button
+          class="btn secondary"
+          id="clearSaleBtn"
+          type="button">
+          Clear
+        </button>
+
+        <button
+          class="btn"
+          id="addSaleBtn"
+          type="submit">
+          + Add Sale
+        </button>
+      </div>
+
+    </form>
+
+    <div class="sales-table-wrap" id="salesTableWrap">
+      <div class="sales-empty">Loading sales...</div>
+    </div>
+
+  </section>
+
 </div>
 ```
 
@@ -689,9 +924,43 @@ const copyAvailableBtn =
 const exportBtn =
   document.getElementById('exportBtn');
 
+const saleForm =
+  document.getElementById('saleForm');
+
+const saleCustomer =
+  document.getElementById('saleCustomer');
+
+const saleCode =
+  document.getElementById('saleCode');
+
+const salePrice =
+  document.getElementById('salePrice');
+
+const saleDate =
+  document.getElementById('saleDate');
+
+const saleNotes =
+  document.getElementById('saleNotes');
+
+const addSaleBtn =
+  document.getElementById('addSaleBtn');
+
+const clearSaleBtn =
+  document.getElementById('clearSaleBtn');
+
+const salesTableWrap =
+  document.getElementById('salesTableWrap');
+
+const salesCount =
+  document.getElementById('salesCount');
+
+const salesRevenue =
+  document.getElementById('salesRevenue');
+
 
 let accessToken = null;
 let codes = [];
+let sales = [];
 
 
 /* LOGIN */
@@ -788,6 +1057,7 @@ function showAdmin(){
   adminScreen.style.display='block';
 
   loadCodes();
+  loadSales();
 
 }
 
@@ -1271,6 +1541,288 @@ function csvEscape(value){
 
   return `"${String(value ?? '')
     .replaceAll('"','""')}"`;
+
+}
+
+
+
+/* SALES */
+
+saleDate.value =
+  new Date().toISOString().slice(0,10);
+
+saleForm.addEventListener(
+  'submit',
+  async e => {
+
+    e.preventDefault();
+
+    const customer =
+      saleCustomer.value.trim();
+
+    const code =
+      saleCode.value.trim().toUpperCase();
+
+    const price =
+      Number(salePrice.value);
+
+    const date =
+      saleDate.value;
+
+    const notes =
+      saleNotes.value.trim();
+
+    if(!customer || !code || !date){
+      showToast('Please fill the required fields.');
+      return;
+    }
+
+    if(!Number.isFinite(price) || price <= 0){
+      showToast('Please enter a valid price.');
+      return;
+    }
+
+    const oldText =
+      addSaleBtn.textContent;
+
+    addSaleBtn.disabled = true;
+    addSaleBtn.textContent = 'Adding...';
+
+    try{
+
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/rpc/add_monea_sale`,
+        {
+          method:'POST',
+          headers:{
+            'apikey':SUPABASE_KEY,
+            'Authorization':`Bearer ${accessToken}`,
+            'Content-Type':'application/json'
+          },
+          body:JSON.stringify({
+            input_code:code,
+            input_customer:customer,
+            input_price:price,
+            input_sale_date:date,
+            input_notes:notes || null
+          })
+        }
+      );
+
+      const result =
+        await response.json();
+
+      console.log(
+        'Add sale:',
+        result
+      );
+
+      if(!response.ok){
+
+        const message =
+          result.message ||
+          result.error ||
+          result.details ||
+          'Unable to add sale.';
+
+        showToast(message);
+        console.error(result);
+        return;
+      }
+
+      showToast('Sale added ✓');
+
+      saleForm.reset();
+
+      salePrice.value = 1500;
+      saleDate.value =
+        new Date().toISOString().slice(0,10);
+
+      await loadSales();
+
+    }catch(err){
+
+      console.error(err);
+
+      showToast('Connection error.');
+
+    }finally{
+
+      addSaleBtn.disabled = false;
+      addSaleBtn.textContent = oldText;
+
+    }
+
+  }
+);
+
+
+clearSaleBtn.addEventListener(
+  'click',
+  () => {
+
+    saleForm.reset();
+
+    salePrice.value = 1500;
+
+    saleDate.value =
+      new Date().toISOString().slice(0,10);
+
+  }
+);
+
+
+document
+  .getElementById('refreshSalesBtn')
+  .addEventListener(
+    'click',
+    loadSales
+  );
+
+
+async function loadSales(){
+
+  salesTableWrap.innerHTML =
+    `<div class="sales-empty">Loading sales...</div>`;
+
+  try{
+
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/rpc/get_monea_sales`,
+      {
+        method:'POST',
+        headers:{
+          'apikey':SUPABASE_KEY,
+          'Authorization':`Bearer ${accessToken}`,
+          'Content-Type':'application/json'
+        },
+        body:'{}'
+      }
+    );
+
+    const result =
+      await response.json();
+
+    console.log(
+      'Admin sales:',
+      result
+    );
+
+    if(!response.ok){
+
+      console.error(result);
+
+      salesTableWrap.innerHTML =
+        `<div class="sales-empty">Unable to load sales.</div>`;
+
+      return;
+    }
+
+    sales =
+      Array.isArray(result)
+        ? result
+        : [];
+
+    renderSales();
+
+  }catch(err){
+
+    console.error(err);
+
+    salesTableWrap.innerHTML =
+      `<div class="sales-empty">Connection error.</div>`;
+
+  }
+
+}
+
+
+function renderSales(){
+
+  const revenue =
+    sales.reduce(
+      (sum,item) =>
+        sum + Number(item.price || 0),
+      0
+    );
+
+  salesCount.textContent =
+    sales.length;
+
+  salesRevenue.textContent =
+    `${formatDA(revenue)} DA`;
+
+  if(!sales.length){
+
+    salesTableWrap.innerHTML =
+      `<div class="sales-empty">
+        No sales recorded yet.
+      </div>`;
+
+    return;
+  }
+
+  salesTableWrap.innerHTML = `
+
+    <table class="sales-table">
+
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Code</th>
+          <th>Price</th>
+          <th>Date</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        ${
+          sales.map(sale => `
+
+            <tr>
+
+              <td>
+                ${escapeHtml(sale.customer)}
+              </td>
+
+              <td class="code-cell">
+                ${escapeHtml(sale.code)}
+              </td>
+
+              <td class="price-cell">
+                ${formatDA(sale.price)} DA
+              </td>
+
+              <td>
+                ${escapeHtml(sale.sale_date || '')}
+              </td>
+
+              <td>
+                ${escapeHtml(sale.notes || '—')}
+              </td>
+
+            </tr>
+
+          `).join('')
+        }
+
+      </tbody>
+
+    </table>
+
+  `;
+
+}
+
+
+function formatDA(value){
+
+  return Number(value || 0)
+    .toLocaleString('en-US', {
+      maximumFractionDigits:2
+    });
 
 }
 
