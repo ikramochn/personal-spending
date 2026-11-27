@@ -3330,6 +3330,9 @@ if("serviceWorker" in navigator){
 </button>
 
 <script>
+   await OneSignal.init({
+  appId: "e79c223f-2ce2-4c29-a722-b1382e366886",
+});
   document.getElementById("enableNotifications")
     .addEventListener("click", () => {
       window.OneSignalDeferred = window.OneSignalDeferred || [];
