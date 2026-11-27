@@ -1,3 +1,6 @@
+
+importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
+
 const CACHE_NAME = "money-journal-v3";
 
 const APP_FILES = [
@@ -43,7 +46,6 @@ self.addEventListener("fetch", event => {
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
-
       return fetch(event.request);
     })
   );
