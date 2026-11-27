@@ -3324,6 +3324,22 @@ if("serviceWorker" in navigator){
   </div>
 
 </div>
+   
+<button id="enableNotifications" type="button">
+  Enable Notifications
+</button>
+
+<script>
+  document.getElementById("enableNotifications")
+    .addEventListener("click", () => {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+      OneSignalDeferred.push(async function(OneSignal) {
+        await OneSignal.Slidedown.promptPush();
+      });
+    });
+</script>
+
 </body>
 </html>
 
