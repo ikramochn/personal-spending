@@ -1,7 +1,7 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
 // Bump this number every time you change index.html, so phones get the new version
-const CACHE_NAME = "money-journal-v4";
+const CACHE_NAME = "money-journal-v5";
 
 const APP_FILES = [
   "./",
