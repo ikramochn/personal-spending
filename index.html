@@ -3639,6 +3639,16 @@ OneSignalDeferred.push(async function(OneSignal){
 
   refreshPush();
 });
+   setTimeout(()=>{
+  OneSignalDeferred.push(function(OS){
+    alert(
+      'sub id: '+OS.User.PushSubscription.id+
+      '\nonesignalId: '+OS.User.onesignalId+
+      '\nperm: '+OS.Notifications.permission+
+      '\noptedIn: '+OS.User.PushSubscription.optedIn
+    );
+  });
+},6000);
 </script>
 
 </body>
