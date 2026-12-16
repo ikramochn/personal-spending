@@ -3622,21 +3622,25 @@ function refreshPush(){
   });
 }
 
-OneSignalDeferred.push(async function(OneSignal){
+window.addEventListener('unhandledrejection',e=>alert('ERR: '+(e.reason&&e.reason.message||e.reason)));
 
+OneSignalDeferred.push(async function(OneSignal){
   const base=new URL('./',location.href).pathname;
   const worker=new URL('service-worker.js',location.href).pathname.replace(/^\//,'');
-
-  await OneSignal.init({
-    appId:"e79c223f-2ce2-4c29-a722-b1382e366886",
-    serviceWorkerPath:worker,
-    serviceWorkerParam:{scope:base},
-    notifyButton:{enable:false}
-  });
-
+  try{
+    OneSignal.Debug.setLogLevel('error');
+    await OneSignal.init({
+      appId:"e79c223f-2ce2-4c29-a722-b1382e366886",
+      serviceWorkerPath:worker,
+      serviceWorkerParam:{scope:base},
+      notifyButton:{enable:false}
+    });
+  }catch(e){
+    alert('INIT FAILED: '+(e.message||e));
+    return;
+  }
   OneSignal.User.PushSubscription.addEventListener('change',refreshPush);
   OneSignal.Notifications.addEventListener('permissionChange',refreshPush);
-
   refreshPush();
 });
    setTimeout(()=>{
